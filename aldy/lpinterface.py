@@ -254,7 +254,12 @@ class CBC(Gurobi):
     """
 
     def __init__(self, name):
-        self.ortools = importlib.import_module("ortools.linear_solver.pywraplp")
+        try:
+            self.ortools = importlib.import_module("ortools.linear_solver.pywraplp")
+        except ModuleNotFoundError as exc:
+            if exc.name != "ortools.linear_solver.pywraplp":
+                raise
+            self.ortools = importlib.import_module("ortools.linear_solver.python.pywraplp")
         self.model = self.ortools.Solver(
             name, self.ortools.Solver.CBC_MIXED_INTEGER_PROGRAMMING
         )
